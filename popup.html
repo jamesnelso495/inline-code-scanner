@@ -1,0 +1,194 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <title>Inline Finder</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <style>
+      :root {
+        color-scheme: light dark;
+        --bg: #0b0b0c;
+        --panel: #141416;
+        --muted: #9aa0a6;
+        --text: #e8eaed;
+        --border: #202124;
+        --chip: #1a1c1f;
+        --chipText: #c7d1db;
+        --accent: #4f46e5;
+        --accentHover: #635bff;
+        --shadow: 0 8px 30px rgba(0,0,0,.35);
+      }
+      @media (prefers-color-scheme: light) {
+        :root {
+          --bg: #f7f7fb;
+          --panel: #ffffff;
+          --muted: #5f6368;
+          --text: #202124;
+          --border: #ececec;
+          --chip: #f3f4f6;
+          --chipText: #384454;
+          --accent: #4f46e5;
+          --accentHover: #4338ca;
+          --shadow: 0 10px 25px rgba(0,0,0,.08);
+        }
+      }
+
+      html, body { margin:0; padding:0; }
+      body {
+        font-family: ui-sans-serif, -apple-system, Segoe UI, Roboto, Helvetica, Arial, sans-serif;
+        background: radial-gradient(1200px 600px at 20% -10%, rgba(99,102,241,.20), transparent 60%),
+                    radial-gradient(800px 400px at 120% -20%, rgba(99,102,241,.18), transparent 60%),
+                    var(--bg);
+        color: var(--text);
+        width: 460px; /* comfortable width but still popup-friendly */
+      }
+
+      .container { padding: 14px; }
+
+      header {
+        position: sticky; top: 0; z-index: 10;
+        background: linear-gradient(180deg, rgba(0,0,0,.0), rgba(0,0,0,.0)) , var(--bg);
+        padding-bottom: 8px; margin-bottom: 8px; backdrop-filter: saturate(120%) blur(6px);
+      }
+
+      .toolbar {
+        display:flex; align-items:center; justify-content:space-between; gap:10px;
+      }
+
+      .title {
+        display:flex; align-items:center; gap:10px;
+        font-weight: 700; letter-spacing:.2px;
+      }
+      .logo {
+        width: 28px; height: 28px; border-radius: 10px;
+        display:grid; place-items:center; background: conic-gradient(from 200deg, #4f46e5, #06b6d4, #22c55e, #f59e0b, #ef4444, #4f46e5);
+        box-shadow: var(--shadow);
+      }
+      .logo > span { width: 20px; height: 20px; border-radius: 6px; background: var(--panel); }
+
+      .btn {
+        cursor: pointer; border: 1px solid var(--border); background: var(--panel);
+        color: var(--text); padding: 8px 12px; border-radius: 12px;
+        display:inline-flex; align-items:center; gap:8px; font-weight:600;
+        box-shadow: var(--shadow);
+        transition: transform .08s ease, border-color .2s ease;
+      }
+      .btn:hover { transform: translateY(-1px); border-color: var(--accent); }
+      .btn.primary { background: linear-gradient(180deg, var(--accent), var(--accentHover)); color: white; border: none; }
+      .btn.ghost { background: transparent; border-color: var(--border); }
+
+      .top-row { display:flex; gap:8px; margin-top:10px; }
+      .chip {
+        font-size: 12px; padding: 6px 10px; border-radius: 999px; background: var(--chip); color: var(--chipText);
+        border: 1px solid var(--border);
+      }
+
+      .meta {
+        margin-top:8px; padding: 10px 12px; border:1px solid var(--border); border-radius: 16px; background: var(--panel);
+      }
+      .meta small { color: var(--muted); display:block; margin-top:2px; word-break: break-all; }
+
+      .filters {
+        margin-top: 10px; display:flex; gap:8px; flex-wrap:wrap;
+      }
+      .filter {
+        display:flex; align-items:center; gap:6px; padding:6px 10px; border-radius: 999px; background: var(--chip);
+        border:1px solid var(--border); font-size:12px; cursor:pointer; user-select:none;
+      }
+      .filter input { accent-color: var(--accent); }
+
+      .searchbar {
+        margin-top: 8px; display:flex; align-items:center; gap:8px;
+      }
+      .searchbar input {
+        width: 100%; padding: 10px 12px; border-radius: 12px; border:1px solid var(--border);
+        background: var(--panel); color: var(--text); outline: none;
+      }
+
+      .list {
+        margin-top: 10px; max-height: 420px; overflow: auto;
+        border: 1px solid var(--border); border-radius: 16px; background: var(--panel);
+      }
+      .item { padding:12px; border-bottom:1px solid var(--border); }
+      .item:last-child { border-bottom:none; }
+      .row { display:flex; align-items:center; gap:8px; }
+      .badge { font-size: 11px; padding: 3px 8px; border-radius: 999px; background: var(--chip); border:1px solid var(--border); }
+      .loc { font: 12px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; color: var(--muted); margin-top:6px; word-break: break-all; }
+      .preview {
+        margin-top:8px; font: 12px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; white-space: pre-wrap;
+        background: transparent; border:1px dashed var(--border); padding:10px; border-radius: 10px; max-height:150px; overflow:auto;
+      }
+
+      .footer {
+        position: sticky; bottom: 0; background: linear-gradient(180deg, rgba(0,0,0,0), var(--bg) 40%);
+        padding-top:10px; margin-top:10px; display:flex; gap:8px; justify-content:space-between; align-items:center;
+      }
+      .actions { display:flex; gap:8px; }
+      .muted { color: var(--muted); font-size: 12px; }
+
+      .empty {
+        padding: 28px; text-align: center; color: var(--muted);
+      }
+
+      /* subtle scrollbar */
+      .list::-webkit-scrollbar { width: 10px; }
+      .list::-webkit-scrollbar-thumb { background: var(--chip); border: 2px solid var(--panel); border-radius: 10px; }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <header>
+        <div class="toolbar">
+          <div class="title">
+            <div class="logo"><span></span></div>
+            <div>Inline Script & Style Finder</div>
+          </div>
+          <button id="scanBtn" class="btn primary" title="Scan the current page">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M11 2a9 9 0 1 1-6.36 15.36L2.7 19.3a1 1 0 0 1-1.4-1.42l1.93-1.93A9 9 0 0 1 11 2Zm0 2a7 7 0 1 0 0 14 7 7 0 0 0 0-14Z"/></svg>
+            Scan
+          </button>
+        </div>
+
+        <div class="top-row">
+          <span id="cScripts" class="chip">Scripts: 0</span>
+          <span id="cStyles" class="chip">Style tags: 0</span>
+          <span id="cAttrs" class="chip">style="": 0</span>
+          <span id="cEvents" class="chip">on*: 0</span>
+        </div>
+      </header>
+
+      <section class="meta" id="meta">
+        <div class="muted">Ready to scan the active tab.</div>
+      </section>
+
+      <div class="filters">
+        <label class="filter"><input type="checkbox" id="fScripts" checked /> Inline &lt;script&gt;</label>
+        <label class="filter"><input type="checkbox" id="fStyleBlocks" checked /> &lt;style&gt; blocks</label>
+        <label class="filter"><input type="checkbox" id="fStyleAttrs" checked /> style="" attributes</label>
+        <label class="filter"><input type="checkbox" id="fEvents" checked /> inline on*</label>
+      </div>
+
+      <div class="searchbar">
+        <input id="search" placeholder="Filter by selector / code (regex supported)" />
+      </div>
+
+      <div id="list" class="list">
+        <div class="empty">No results yet. Click <strong>Scan</strong> to analyze the page.</div>
+      </div>
+
+      <div class="footer">
+        <div class="muted" id="selInfo">0 selected</div>
+        <div class="actions">
+          <button id="exportJson" class="btn">Export JSON</button>
+          <button id="exportCsv" class="btn">Export CSV</button>
+          <button id="copySummary" class="btn ghost" title="Copy a quick summary">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M8 7a3 3 0 0 1 3-3h6a3 3 0 0 1 3 3v6a3 3 0 0 1-3 3h-3v2h3a5 5 0 0 0 5-5V7a5 5 0 0 0-5-5h-6a5 5 0 0 0-5 5v3h2V7ZM2 10a3 3 0 0 1 3-3h6a3 3 0 0 1 3 3v6a3 3 0 0 1-3 3H5a3 3 0 0 1-3-3v-6Zm3-1a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h6a1 1 0 0 0 1-1v-6a1 1 0 0 0-1-1H5Z"/></svg>
+            Copy summary
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <script src="popup.js"></script>
+  </body>
+</html>

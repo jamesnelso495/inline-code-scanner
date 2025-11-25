@@ -1,0 +1,25 @@
+{
+  "manifest_version": 3,
+  "name": "Inline Script & Style Finder - ExceedCode",
+  "version": "1.1.0",
+  "description": "Finds inline scripts, style tags, style attributes, and inline event handlers on the current page and exports them.",
+  "permissions": ["activeTab", "downloads", "scripting", "clipboardWrite"],
+  "host_permissions": ["<all_urls>"],
+  "action": {
+    "default_title": "Scan inline assets",
+    "default_popup": "popup.html"
+  },
+  "icons": {
+    "16": "icons/16.png",
+    "32": "icons/32.png",
+    "48": "icons/48.png",
+    "128": "icons/128.png"
+  },
+  "content_scripts": [
+    {
+      "matches": ["<all_urls>"],
+      "js": ["content.js"],
+      "run_at": "document_idle"
+    }
+  ]
+}
